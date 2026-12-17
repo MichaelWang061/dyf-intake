@@ -119,6 +119,16 @@
   ul.track li.bad i::before{content:"!"}
   ul.track li.bad span{color:var(--red)}
   ul.track li.wait p{color:#9c978a}
+  .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+  .thumb{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--soft)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .x{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;font-size:14px;cursor:pointer}
+  .thumb .st{position:absolute;left:0;right:0;bottom:0;font-size:11px;text-align:center;padding:3px 0;color:#fff;background:rgba(31,77,61,.75)}
+  .thumb.fail .st{background:rgba(180,85,58,.9);cursor:pointer}
+  .thumb.done .st{display:none}
+  .pick{display:block;text-align:center;border:1.5px dashed var(--forest);color:var(--forest);border-radius:14px;padding:14px;font-weight:700;cursor:pointer;background:#fff}
+  .lchip{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--forest);font-weight:600}
+  .lchip.unk{background:#EEE;color:#777}
   footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px}
 </style>
 </head>
@@ -135,7 +145,7 @@
 <!-- ===================== 介绍 ===================== -->
 <section id="intro">
   <h1>你的店该发什么？<br>我们看完同城和同行，<br>直接写好给你。</h1>
-  <p class="lead">建一份店铺档案（约 2 分钟），我们帮你找出同城对手、拆解行业爆款，出一份店铺情报，并写好可以直接发的内容。</p>
+  <p class="lead">贴上你的店铺账号（约 1 分钟），我们帮你找出同城对手、拆解行业爆款，出一份店铺情报，并写好可以直接发的内容。</p>
   <a class="btn" href="#form" style="margin-top:20px" onclick="startForm()">创建我的店铺档案</a>
   <p class="muted" style="text-align:center;margin-top:8px">先看看报告长什么样 ↓</p>
 
@@ -279,10 +289,46 @@
 
 <!-- ===================== 表单 ===================== -->
 <section id="form" style="display:none;padding-top:10px">
-  <h2 style="margin-top:10px">店铺档案 <span class="muted" id="stepLbl" style="font-size:14px;font-weight:500"></span></h2>
-  <div class="progress"><i id="bar"></i></div>
-  <form id="f" novalidate></form>
-</section>
+  <h2 style="margin-top:10px">创建店铺档案</h2>
+  <p class="muted small" style="margin:-6px 0 16px">只填我们在网上看不到的，约 1 分钟。</p>
+
+  <div class="q" id="q-links">
+    <label class="ql">你的店铺账号链接<em>*</em></label>
+    <p class="hint">抖音、小红书、大众点评/美团都可以，一行一个。店名、定位、卖什么、发过什么，我们会自己去看。</p>
+    <textarea id="links" placeholder="粘贴链接，例：https://v.douyin.com/xxxx/"></textarea>
+    <div class="opts" id="linkChips" style="margin-top:8px"></div>
+    <details style="margin-top:6px"><summary class="muted small">怎么复制主页链接？</summary>
+      <p class="small" style="margin-top:6px">抖音：我 → 右上角 ··· → 分享主页 → 复制链接<br>小红书：我 → 右上角分享 → 复制链接<br>大众点评：打开你的店 → 右上角分享 → 复制链接</p></details>
+    <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="noAcc"> 还没有账号</label>
+    <p class="err">请至少粘贴一个链接，或勾选「还没有账号」</p>
+  </div>
+
+  <div class="q" id="q-name" style="display:none">
+    <label class="ql">店铺名称<em>*</em></label>
+    <input type="text" id="name" placeholder="例：毛孩衣橱">
+    <p class="err">没有账号的话，请写一下店名</p>
+  </div>
+
+  <div class="q" id="q-loc">
+    <label class="ql">店在哪里<em id="locStar">*</em></label>
+    <p class="hint">城市 + 商圈或附近地标，用来找你身边的同行</p>
+    <input type="text" id="loc" placeholder="例：上海 徐汇 徐家汇">
+    <p class="err">请写一下城市和商圈</p>
+  </div>
+
+  <div class="note" style="margin-bottom:20px">
+    <b>📷 照片提交后在微信发给我们</b><br>
+    门头和店内、产品实拍、以前发过或准备好的图片，3–12 张。这些网上找不到，我们用来给你做封面和内容。
+  </div>
+
+  <div class="q">
+    <label class="ql">还想告诉我们什么？</label>
+    <p class="hint">选填。比如招牌产品、想吸引什么客人、最近想推什么</p>
+    <textarea id="note" placeholder="例：主推狗狗冬装，想多吸引附近上班族"></textarea>
+  </div>
+
+  <button type="button" class="btn" id="submitBtn" onclick="submitForm()">生成我的店铺情报</button>
+  </section>
 
 <!-- ===================== 完成 ===================== -->
 <section id="done" style="display:none">
@@ -311,9 +357,9 @@
   </div>
 
   <div class="card" style="margin-top:12px">
-    <h3>帮我们做得更准</h3>
-    <p class="small" style="margin-top:4px">① 在微信发给我们 <b>3–6 张店铺/产品照片</b>（门头、店内、主打产品），用来给你做封面图。</p>
-    <p class="small" style="margin-top:6px">② 想留一份或补充说明？复制你的全部回答，粘贴到微信就行：</p>
+    <h3>最后一步：发照片</h3>
+    <p class="small" style="margin-top:4px">把 <b>3–12 张店铺/产品照片</b>（门头、店内、产品实拍、以前发过的图）在微信发给我们，用来给你做封面和内容。</p>
+    <p class="small" style="margin-top:6px">想留一份或补充说明？复制你提交的内容，粘贴到微信就行：</p>
     <button class="btn ghost" style="margin-top:10px" onclick="copyOut()">复制我的全部回答</button>
     <details style="margin-top:8px"><summary class="muted small">复制不了？点这里，长按文字手动复制</summary><textarea id="out" readonly></textarea></details>
   </div>
@@ -346,157 +392,58 @@ function showVar(i){
 document.querySelectorAll('#varTabs button').forEach(b=>b.onclick=()=>showVar(+b.dataset.v));
 showVar(0);
 
-// ---------- 表单定义 ----------
-// type: text | textarea | single | multi | scope ; other:true => 选「其他」必须写明 ; opts 可以是函数（随前面的答案变化）
-const SUBS={
-  "宠物店":["宠物服装/配饰","洗护美容","寄养","用品零食","活体","宠物医疗","其他"],
-  "美容院":["皮肤管理","美甲美睫","美发","身体/肩颈","轻医美","其他"],
-  "其他":["其他"]
-};
-const STEPS=[
-  {title:"店铺档案",qs:[
-    {id:"name",label:"店铺名称",type:"text",req:true,ph:"例：毛孩衣橱"},
-    {id:"kind",label:"店铺类型",type:"single",req:true,opts:["宠物店","美容院","其他"],other:true},
-    {id:"sub",label:"主要做什么？",hint:"可多选，选最赚钱的放第一个",type:"multi",req:true,opts:()=>SUBS[ans.kind]||SUBS["其他"],other:true},
-    {id:"hero",label:"招牌产品或项目",hint:"选填，越具体越好",type:"text",req:false,ph:"例：狗狗冬季毛绒外套"},
-    {id:"price",label:"主力价格",type:"single",req:true,opts:["50 元以下","50–150 元","150–300 元","300–600 元","600 元以上"]},
-    {id:"style",label:"店铺定位",hint:"选填，可多选",type:"multi",req:false,opts:["平价走量","原创设计","定制","高端精品","网红打卡"]},
-  ]},
-  {title:"店铺位置",intro:"用来找你身边真正抢客的同行，越具体越准。",qs:[
-    {id:"city",label:"城市",type:"text",req:true,ph:"例：上海"},
-    {id:"area",label:"区 + 商圈或附近地标",type:"text",req:true,ph:"例：徐汇 徐家汇 / 港汇广场附近"},
-    {id:"dp",label:"大众点评或美团店铺链接",hint:"选填。有了能直接看到同商圈的同类店",type:"text",req:false,ph:"粘贴链接"},
-    {id:"channel",label:"你的生意主要怎么做？",type:"single",req:true,opts:["只做到店","到店为主，也发快递","线上为主"]},
-    {id:"who",label:"客人主要是谁？",hint:"选填，可多选",type:"multi",req:false,opts:["附近居民","上班族","年轻女性","宝妈","学生","外地客人"]},
-  ]},
-  {title:"你的账号",intro:"我们会看你现在发了什么、哪条效果好。都没有也没关系，直接下一步。",qs:[
-    {id:"dy",label:"抖音主页链接",hint:"抖音 → 我 → 右上角 ··· → 分享主页 → 复制链接",type:"text",req:false,ph:"粘贴链接，没有可不填"},
-    {id:"xhs",label:"小红书主页链接",hint:"小红书 → 我 → 右上角分享 → 复制链接",type:"text",req:false,ph:"粘贴链接，没有可不填"},
-  ]},
-  {title:"确认分析范围",intro:"根据你的店铺档案，我们准备这样帮你分析。关键词可以删、可以加。",qs:[
-    {id:"kw",label:"搜索关键词",type:"scope",req:true},
-    {id:"peers",label:"已经知道的同行",hint:"选填。主要由我们帮你找，你知道的可以写上作为补充",type:"text",req:false,ph:"店名或账号名，多个用逗号隔开"},
-  ]},
-];
-// 关键词：城市 + 细分品类，再加商圈和全国词
-const NOUNS={"宠物服装/配饰":["宠物衣服","狗狗衣服"],"洗护美容":["宠物洗澡","宠物美容"],"寄养":["宠物寄养"],"用品零食":["宠物用品"],"活体":["宠物店"],"宠物医疗":["宠物医院"],
-  "皮肤管理":["皮肤管理"],"美甲美睫":["美甲","美睫"],"美发":["理发店","染发"],"身体/肩颈":["肩颈按摩"],"轻医美":["轻医美"]};
+// ---------- 一屏表单 ----------
+const $=id=>document.getElementById(id);
 const clean=x=>(x||'').trim();
-function subList(){return (ans.sub||[]).map(x=>x==='其他'?clean(ans.sub_other):x).filter(Boolean)}
-function genKw(){
-  const city=clean(ans.city).replace(/市$/,''), area=clean(ans.area).split(/[\s,，/]+/).filter(Boolean);
-  const spot=area[1]||area[0]||'';
-  let nouns=[];(ans.sub||[]).forEach(x=>{nouns=nouns.concat(x==='其他'?[clean(ans.sub_other)]:(NOUNS[x]||[x]))});
-  nouns=nouns.filter(Boolean).slice(0,3);
-  const out=[];nouns.forEach(n=>out.push(city+n));
-  if(nouns[0]&&spot)out.push(spot+nouns[0]);
-  if(nouns[0])out.push(nouns[0]);
-  if(clean(ans.hero))out.push(clean(ans.hero));
-  return [...new Set(out.filter(Boolean))].slice(0,6);
-}
-function scopeCard(){
-  const card=el('div',{class:'card',style:'background:var(--soft);box-shadow:none'});
-  const subs=subList().join('、')||'你的品类';
-  const where=`${clean(ans.city)} ${clean(ans.area)}`.trim();
-  const rows=[
-    ['你的账号',(ans.dy||ans.xhs)?[ans.dy?'抖音':'',ans.xhs?'小红书':''].filter(Boolean).join(' + ')+'：看你发了什么、哪条效果好':'没填账号：我们按店名在平台上搜，搜不到就跳过这部分'],
-    ['同城对手',`在「${where}」周边，找做「${subs}」的店铺和账号`+(ans.dp?'，并参考你在点评上的同商圈店铺':'')+(ans.channel&&ans.channel!=='只做到店'?'；你也做线上，会加上全国卖同类产品的线上店':'')],
-    ['行业头部',`全国做「${subs}」做得最好的账号，以及最近的高赞爆款`],
-    ['最后交付','本周可以发的 2 个选题，每个 3 个版本：标题、正文、拍法、封面图'],
-  ];
-  rows.forEach(([k,v])=>{const r=el('div',{style:'margin-bottom:8px'});r.appendChild(el('p',{style:'font-weight:700;color:var(--forest);font-size:14px'},k));r.appendChild(el('p',{class:'small'},v));card.appendChild(r)});
-  return card;
-}
-const KEY="dyf-intake-v2";
-// 有些内置浏览器禁用 localStorage：读不到就从空白开始，不影响填写
-let ans={}, cur=0;
-try{ans=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){ans={}}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ans))}catch(e){}};
-
 function el(tag,attrs={},text){const e=document.createElement(tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
+const KEY="dyf-intake-v3";
+let draft={};try{draft=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
+const saveDraft=()=>{try{localStorage.setItem(KEY,JSON.stringify({links:$('links').value,name:$('name').value,loc:$('loc').value,note:$('note').value,noAcc:$('noAcc').checked}))}catch(e){}};
 
-function render(){
-  const f=document.getElementById('f');f.innerHTML="";
-  STEPS.forEach((s,si)=>{
-    const st=el('div',{class:'step'+(si===cur?' on':''),'data-s':si});
-    st.appendChild(el('p',{class:'muted',style:'margin-bottom:4px;font-weight:700;color:var(--forest)'},s.title));
-    if(s.intro)st.appendChild(el('p',{class:'muted small',style:'margin-bottom:14px'},s.intro));else st.lastChild.style.marginBottom='14px';
-    if(s.qs.some(q=>q.type==='scope'))st.appendChild(scopeCard());
-    s.qs.forEach(q=>{
-      const box=el('div',{class:'q','data-q':q.id});
-      const lb=el('label',{class:'ql'},q.label);if(q.req)lb.appendChild(el('em',{},'*'));box.appendChild(lb);
-      if(q.hint)box.appendChild(el('p',{class:'hint'},q.hint));
-      if(q.type==='scope'){
-        if(!ans.kwTouched||!Array.isArray(ans.kw))ans.kw=genKw();
-        const wrap=el('div',{class:'opts'});
-        ans.kw.forEach((k,i)=>{const c=el('span',{class:'opt on',role:'button'},k+'  ×');c.onclick=()=>{ans.kw.splice(i,1);ans.kwTouched=true;save();render()};wrap.appendChild(c)});
-        box.appendChild(wrap);
-        const add=el('div',{style:'display:flex;gap:8px;margin-top:10px'});
-        const inp=el('input',{type:'text',placeholder:'加一个关键词，例：泰迪衣服'});
-        const btn=el('button',{type:'button',class:'btn',style:'width:auto;flex:none;white-space:nowrap;padding:10px 16px;font-size:15px'},'添加');
-        const doAdd=()=>{const v=clean(inp.value);if(v&&!ans.kw.includes(v)){ans.kw.push(v);ans.kwTouched=true;save();render()}};
-        btn.onclick=doAdd;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doAdd()}};
-        add.appendChild(inp);add.appendChild(btn);box.appendChild(add);
-        box.appendChild(el('p',{class:'hint',style:'margin-top:8px'},'点 × 删掉不相关的；我们会用这些词去抖音、小红书上搜'));
-      }else if(q.type==='text'||q.type==='textarea'){
-        const inp=q.type==='text'?el('input',{type:'text',placeholder:q.ph||''}):el('textarea',{placeholder:q.ph||''});
-        inp.value=ans[q.id]||"";inp.oninput=()=>{ans[q.id]=inp.value;save();box.classList.remove('bad')};
-        box.appendChild(inp);
-      }else{
-        const wrap=el('div',{class:'opts'});
-        const val=()=>ans[q.id]||(q.type==='multi'?[]:"");
-        (typeof q.opts==='function'?q.opts():q.opts).forEach(o=>{
-          const on=q.type==='multi'?val().includes(o):val()===o;
-          const b=el('span',{class:'opt'+(on?' on':''),role:'button'},o);
-          b.onclick=()=>{
-            if(q.type==='multi'){const a=val().slice();const i=a.indexOf(o);i>=0?a.splice(i,1):a.push(o);ans[q.id]=a}
-            else{if(q.id==='kind'&&ans.kind!==o){ans.sub=[];ans.sub_other=''}ans[q.id]=o}
-            save();box.classList.remove('bad');render();
-          };
-          wrap.appendChild(b);
-        });
-        box.appendChild(wrap);
-        if(q.other){
-          const picked=q.type==='multi'?val().includes('其他'):val()==='其他';
-          const ot=el('input',{type:'text',class:'other'+(picked?' show':''),placeholder:'请写明「其他」是什么'});
-          ot.value=ans[q.id+'_other']||"";ot.oninput=()=>{ans[q.id+'_other']=ot.value;save();box.classList.remove('bad')};
-          box.appendChild(ot);
-        }
-      }
-      box.appendChild(el('p',{class:'err'},q.type==='scope'?'至少留一个关键词':'这一题需要填写'));
-      st.appendChild(box);
-    });
-    const nav=el('div',{class:'nav'});
-    if(si>0){const b=el('button',{type:'button',class:'btn ghost'},'上一步');b.onclick=()=>go(si-1);nav.appendChild(b)}
-    const nx=el('button',{type:'button',class:'btn'},si<STEPS.length-1?'下一步':'生成我的店铺情报');
-    nx.onclick=()=>{if(check(si)){si<STEPS.length-1?go(si+1):finish()}};
-    nav.appendChild(nx);st.appendChild(nav);
-    f.appendChild(st);
-  });
-  document.getElementById('bar').style.width=((cur+1)/STEPS.length*100)+'%';
-  document.getElementById('stepLbl').textContent=`第 ${cur+1} / ${STEPS.length} 步`;
+function platformOf(u){
+  if(/douyin\.com|iesdouyin/i.test(u))return'抖音';
+  if(/xiaohongshu\.com|xhslink\.com/i.test(u))return'小红书';
+  if(/dianping\.com|dpurl\.cn/i.test(u))return'大众点评';
+  if(/meituan\.com/i.test(u))return'美团';
+  return'';
 }
-function filled(q){
-  const v=ans[q.id];
-  if(q.type==='scope')return Array.isArray(v)&&v.length>0;
-  if(q.type==='multi'){if(!v||!v.length)return !q.req; if(q.other&&v.includes('其他')&&!(ans[q.id+'_other']||'').trim())return false; return true}
-  if(!v||!String(v).trim())return !q.req;
-  if(q.other&&v==='其他'&&!(ans[q.id+'_other']||'').trim())return false;
-  return true;
+// 分享出来的往往是「文字 + 链接」，只取链接部分
+function parseLinks(){
+  const found=($('links').value.match(/https?:\/\/[^\s，。、"'<>）)]+/g)||[]);
+  return [...new Set(found)].map(u=>({url:u,p:platformOf(u)}));
 }
-function check(si){
-  let ok=true,first=null;
-  STEPS[si].qs.forEach(q=>{const box=document.querySelector(`.step.on [data-q="${q.id}"]`);const good=filled(q);box.classList.toggle('bad',!good);if(!good){ok=false;first=first||box}});
-  if(first)first.scrollIntoView({behavior:'smooth',block:'center'});
-  return ok;
+function refreshLinks(){
+  const L=parseLinks(),box=$('linkChips');box.innerHTML='';
+  L.forEach(l=>box.appendChild(el('span',{class:'lchip'+(l.p?'':' unk')},(l.p?'✓ '+l.p:'链接')+'')));
+  const hasDp=L.some(l=>l.p==='大众点评'||l.p==='美团');
+  $('locStar').style.display=hasDp?'none':'';
+  $('q-name').style.display=$('noAcc').checked?'block':'none';
+  $('q-links').classList.remove('bad');
 }
-function go(i){cur=i;render();document.getElementById('form').scrollIntoView({behavior:'smooth'})}
-function startForm(){document.getElementById('intro').style.display='none';document.getElementById('form').style.display='block';render();window.scrollTo(0,0)}
-function fmt(q){
-  let v=ans[q.id];
-  if(Array.isArray(v))v=v.map(x=>x==='其他'?`其他（${ans[q.id+'_other']||''}）`:x).join('、');
-  else if(v==='其他')v=`其他（${ans[q.id+'_other']||''}）`;
-  return (v&&String(v).trim())||'（未填）';
+
+function startForm(){
+  $('intro').style.display='none';$('form').style.display='block';window.scrollTo(0,0);
+}
+function initForm(){
+  ['links','name','loc','note'].forEach(id=>{$(id).value=draft[id]||'';$(id).addEventListener('input',()=>{saveDraft();$('q-'+id)&&$('q-'+id).classList.remove('bad');if(id==='links')refreshLinks()})});
+  $('noAcc').checked=!!draft.noAcc;$('noAcc').onchange=()=>{saveDraft();refreshLinks()};
+  refreshLinks();
+}
+initForm();
+
+function validate(){
+  const L=parseLinks(),noAcc=$('noAcc').checked,hasDp=L.some(l=>l.p==='大众点评'||l.p==='美团');
+  const bad=[];
+  if(!L.length&&!noAcc)bad.push('q-links');
+  if(noAcc&&!clean($('name').value))bad.push('q-name');
+  if(!hasDp&&!clean($('loc').value))bad.push('q-loc');
+  ['q-links','q-name','q-loc'].forEach(id=>$(id).classList.toggle('bad',bad.includes(id)));
+  if(bad.length)$(bad[0]).scrollIntoView({behavior:'smooth',block:'center'});
+  return !bad.length;
+}
+function submitForm(){
+  if(!validate())return;
+  finish();
 }
 // 提交：发到 Web3Forms，转成邮件发给我们。页面里只有 access key，不露出邮箱
 const ENDPOINT="https://api.web3forms.com/submit";
@@ -505,14 +452,18 @@ let payload=null;
 function finish(){
   const now=new Date();
   const stamp=`${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
-  const lines=['【店有方 · 店铺诊断信息】',`填写时间：${stamp}`,''];
-  payload={access_key:ACCESS_KEY,subject:`店有方新提交：${ans.name||''}（${ans.city||''} ${ans.area||''}）`,from_name:"店有方 店铺诊断","填写时间":stamp};
-  let n=1;STEPS.forEach(s=>{lines.push(`— ${s.title} —`);s.qs.forEach(q=>{const v=fmt(q);lines.push(`${n}. ${q.label}：${v}`);payload[`${String(n).padStart(2,'0')} ${q.label}`]=v;n++});lines.push('')});
-  lines.push('（店铺/产品照片另外在微信发送）');
-  document.getElementById('out').value=lines.join('\n');
-  payload["全文"]=lines.join('\n');
-  document.getElementById('genShop').textContent=`${ans.name||''} · ${ans.city||''} ${ans.area||''}`;
-  document.getElementById('form').style.display='none';document.getElementById('done').style.display='block';window.scrollTo(0,0);
+  const L=parseLinks();
+  const title=clean($('name').value)||(L.length?L.map(l=>l.p||'链接').join('+')+' 账号':'新店铺'),locT=clean($('loc').value);
+  const lines=['【店有方 · 店铺档案】',`提交时间：${stamp}`,'',
+    '账号链接：',...(L.length?L.map(l=>`  ${l.p||'链接'}：${l.url}`):['  还没有账号']),
+    `店铺名称：${clean($('name').value)||'（看账号）'}`,
+    `位置：${clean($('loc').value)||'（看点评链接）'}`,
+    `补充：${clean($('note').value)||'（无）'}`,'','（照片在微信发送）'];
+  const text=lines.join('\n');
+  $('out').value=text;
+  payload={access_key:ACCESS_KEY,subject:`店有方新提交：${title}${locT?'（'+locT+'）':''} · ${stamp}`,from_name:"店有方 店铺档案",message:text};
+  $('genShop').textContent=[clean($('name').value),clean($('loc').value)].filter(Boolean).join(' · ');
+  $('form').style.display='none';$('done').style.display='block';window.scrollTo(0,0);
   sendIt();
 }
 let sending=false;
@@ -533,7 +484,7 @@ async function sendIt(){
   if(ok){li.className='ok';t.textContent='已收到';nx.className='run';nx.querySelector('span').textContent='进行中'}
   else{li.className='bad';t.textContent='没发出去，请看下方';document.getElementById('failBox').style.display='block'}
 }
-function backToForm(){document.getElementById('done').style.display='none';document.getElementById('form').style.display='block';render()}
+function backToForm(){$('done').style.display='none';$('form').style.display='block';window.scrollTo(0,0)}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
 async function copyOut(){
   const ta=document.getElementById('out'),txt=ta.value;
