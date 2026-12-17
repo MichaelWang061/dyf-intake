@@ -135,8 +135,8 @@
 <!-- ===================== 介绍 ===================== -->
 <section id="intro">
   <h1>你的店该发什么？<br>我们看完同城和同行，<br>直接写好给你。</h1>
-  <p class="lead">填一份店铺信息（约 3 分钟），我们会分析你的账号、同城对手和行业爆款，出一份诊断报告，并附上可以直接发的内容。</p>
-  <a class="btn" href="#form" style="margin-top:20px" onclick="startForm()">开始填写</a>
+  <p class="lead">建一份店铺档案（约 2 分钟），我们帮你找出同城对手、拆解行业爆款，出一份店铺情报，并写好可以直接发的内容。</p>
+  <a class="btn" href="#form" style="margin-top:20px" onclick="startForm()">创建我的店铺档案</a>
   <p class="muted" style="text-align:center;margin-top:8px">先看看报告长什么样 ↓</p>
 
   <h2>你会收到什么</h2>
@@ -274,12 +274,12 @@
     </div>
   </div>
 
-  <a class="btn" href="#form" style="margin-top:22px" onclick="startForm()">填写我的店铺信息</a>
+  <a class="btn" href="#form" style="margin-top:22px" onclick="startForm()">创建我的店铺档案</a>
 </section>
 
 <!-- ===================== 表单 ===================== -->
 <section id="form" style="display:none;padding-top:10px">
-  <h2 style="margin-top:10px">店铺信息 <span class="muted" id="stepLbl" style="font-size:14px;font-weight:500"></span></h2>
+  <h2 style="margin-top:10px">店铺档案 <span class="muted" id="stepLbl" style="font-size:14px;font-weight:500"></span></h2>
   <div class="progress"><i id="bar"></i></div>
   <form id="f" novalidate></form>
 </section>
@@ -312,7 +312,7 @@
 
   <div class="card" style="margin-top:12px">
     <h3>帮我们做得更准</h3>
-    <p class="small" style="margin-top:4px">① 在微信发给我们 <b>3–6 张店铺/产品照片</b>（门头、店内、主打产品），用来给你做封面图；有账号数据截图也一起发。</p>
+    <p class="small" style="margin-top:4px">① 在微信发给我们 <b>3–6 张店铺/产品照片</b>（门头、店内、主打产品），用来给你做封面图。</p>
     <p class="small" style="margin-top:6px">② 想留一份或补充说明？复制你的全部回答，粘贴到微信就行：</p>
     <button class="btn ghost" style="margin-top:10px" onclick="copyOut()">复制我的全部回答</button>
     <details style="margin-top:8px"><summary class="muted small">复制不了？点这里，长按文字手动复制</summary><textarea id="out" readonly></textarea></details>
@@ -347,34 +347,67 @@ document.querySelectorAll('#varTabs button').forEach(b=>b.onclick=()=>showVar(+b
 showVar(0);
 
 // ---------- 表单定义 ----------
-// type: text | textarea | single | multi ; other:true => 选「其他」必须写明
+// type: text | textarea | single | multi | scope ; other:true => 选「其他」必须写明 ; opts 可以是函数（随前面的答案变化）
+const SUBS={
+  "宠物店":["宠物服装/配饰","洗护美容","寄养","用品零食","活体","宠物医疗","其他"],
+  "美容院":["皮肤管理","美甲美睫","美发","身体/肩颈","轻医美","其他"],
+  "其他":["其他"]
+};
 const STEPS=[
-  {title:"店铺基本信息",qs:[
+  {title:"店铺档案",qs:[
     {id:"name",label:"店铺名称",type:"text",req:true,ph:"例：毛孩衣橱"},
-    {id:"city",label:"所在城市和区",type:"text",req:true,ph:"例：上海 徐汇"},
     {id:"kind",label:"店铺类型",type:"single",req:true,opts:["宠物店","美容院","其他"],other:true},
-    {id:"sell",label:"你主要卖什么？最赚钱的是哪样？",type:"textarea",req:true,ph:"例：狗狗冬季外套，客单价 120 元左右；也做洗护"},
-    {id:"price",label:"主力产品价格",type:"single",req:true,opts:["50 元以下","50–150 元","150–300 元","300–600 元","600 元以上"]},
+    {id:"sub",label:"主要做什么？",hint:"可多选，选最赚钱的放第一个",type:"multi",req:true,opts:()=>SUBS[ans.kind]||SUBS["其他"],other:true},
+    {id:"hero",label:"招牌产品或项目",hint:"选填，越具体越好",type:"text",req:false,ph:"例：狗狗冬季毛绒外套"},
+    {id:"price",label:"主力价格",type:"single",req:true,opts:["50 元以下","50–150 元","150–300 元","300–600 元","600 元以上"]},
+    {id:"style",label:"店铺定位",hint:"选填，可多选",type:"multi",req:false,opts:["平价走量","原创设计","定制","高端精品","网红打卡"]},
   ]},
-  {title:"你的客人",qs:[
-    {id:"who",label:"客人主要是谁？",hint:"可多选",type:"multi",req:true,opts:["附近居民","上班族","年轻女性","宝妈","学生","外地/线上客人","其他"],other:true},
-    {id:"from",label:"客人现在从哪来？",hint:"可多选",type:"multi",req:false,opts:["大众点评/美团","熟人介绍","小红书","抖音","微信朋友圈","路过","网店","其他"],other:true},
-    {id:"peers",label:"你觉得同城或同行里谁做得好？",hint:"选填，写店名或账号名",type:"text",req:false,ph:"例：XX 宠物衣舍"},
+  {title:"店铺位置",intro:"用来找你身边真正抢客的同行，越具体越准。",qs:[
+    {id:"city",label:"城市",type:"text",req:true,ph:"例：上海"},
+    {id:"area",label:"区 + 商圈或附近地标",type:"text",req:true,ph:"例：徐汇 徐家汇 / 港汇广场附近"},
+    {id:"dp",label:"大众点评或美团店铺链接",hint:"选填。有了能直接看到同商圈的同类店",type:"text",req:false,ph:"粘贴链接"},
+    {id:"channel",label:"你的生意主要怎么做？",type:"single",req:true,opts:["只做到店","到店为主，也发快递","线上为主"]},
+    {id:"who",label:"客人主要是谁？",hint:"选填，可多选",type:"multi",req:false,opts:["附近居民","上班族","年轻女性","宝妈","学生","外地客人"]},
   ]},
-  {title:"你的账号",qs:[
-    {id:"dy",label:"抖音主页链接",hint:"抖音 → 我 → 右上角 ··· → 分享主页 → 复制链接。没有可不填",type:"text",req:false,ph:"粘贴链接"},
-    {id:"xhs",label:"小红书主页链接",hint:"小红书 → 我 → 右上角分享 → 复制链接。没有可不填",type:"text",req:false,ph:"粘贴链接"},
-    {id:"data",label:"能提供账号数据截图吗？",hint:"抖音「创作者中心 → 数据总览」、小红书「创作中心 → 数据」。只有你看得到，分析会准很多。提交后在微信发给我们",type:"single",req:false,opts:["可以，稍后微信发","暂时没有"]},
-    {id:"photos",label:"店铺和产品照片",hint:"门头、店内、主打产品 3–6 张，我们用来给你做封面图。提交后在微信发给我们",type:"single",req:true,opts:["好的，稍后微信发","暂时没有照片"]},
+  {title:"你的账号",intro:"我们会看你现在发了什么、哪条效果好。都没有也没关系，直接下一步。",qs:[
+    {id:"dy",label:"抖音主页链接",hint:"抖音 → 我 → 右上角 ··· → 分享主页 → 复制链接",type:"text",req:false,ph:"粘贴链接，没有可不填"},
+    {id:"xhs",label:"小红书主页链接",hint:"小红书 → 我 → 右上角分享 → 复制链接",type:"text",req:false,ph:"粘贴链接，没有可不填"},
   ]},
-  {title:"发内容的情况",qs:[
-    {id:"pain",label:"发内容最头疼的是？",hint:"可多选",type:"multi",req:true,opts:["不知道发什么","有赞没咨询","坚持不下来","拍出来不好看","没时间","其他"],other:true},
-    {id:"freq",label:"每周能拍几条？",type:"single",req:true,opts:["0 条","1 条","2 条","3 条以上"]},
-    {id:"byWho",label:"谁负责拍和发？",type:"single",req:true,opts:["自己","店员","外包","还没人"]},
-    {id:"contact",label:"微信号或手机号",hint:"报告做好发给你",type:"text",req:true,ph:"微信号或手机号"},
+  {title:"确认分析范围",intro:"根据你的店铺档案，我们准备这样帮你分析。关键词可以删、可以加。",qs:[
+    {id:"kw",label:"搜索关键词",type:"scope",req:true},
+    {id:"peers",label:"已经知道的同行",hint:"选填。主要由我们帮你找，你知道的可以写上作为补充",type:"text",req:false,ph:"店名或账号名，多个用逗号隔开"},
   ]},
 ];
-const KEY="dyf-intake-v1";
+// 关键词：城市 + 细分品类，再加商圈和全国词
+const NOUNS={"宠物服装/配饰":["宠物衣服","狗狗衣服"],"洗护美容":["宠物洗澡","宠物美容"],"寄养":["宠物寄养"],"用品零食":["宠物用品"],"活体":["宠物店"],"宠物医疗":["宠物医院"],
+  "皮肤管理":["皮肤管理"],"美甲美睫":["美甲","美睫"],"美发":["理发店","染发"],"身体/肩颈":["肩颈按摩"],"轻医美":["轻医美"]};
+const clean=x=>(x||'').trim();
+function subList(){return (ans.sub||[]).map(x=>x==='其他'?clean(ans.sub_other):x).filter(Boolean)}
+function genKw(){
+  const city=clean(ans.city).replace(/市$/,''), area=clean(ans.area).split(/[\s,，/]+/).filter(Boolean);
+  const spot=area[1]||area[0]||'';
+  let nouns=[];(ans.sub||[]).forEach(x=>{nouns=nouns.concat(x==='其他'?[clean(ans.sub_other)]:(NOUNS[x]||[x]))});
+  nouns=nouns.filter(Boolean).slice(0,3);
+  const out=[];nouns.forEach(n=>out.push(city+n));
+  if(nouns[0]&&spot)out.push(spot+nouns[0]);
+  if(nouns[0])out.push(nouns[0]);
+  if(clean(ans.hero))out.push(clean(ans.hero));
+  return [...new Set(out.filter(Boolean))].slice(0,6);
+}
+function scopeCard(){
+  const card=el('div',{class:'card',style:'background:var(--soft);box-shadow:none'});
+  const subs=subList().join('、')||'你的品类';
+  const where=`${clean(ans.city)} ${clean(ans.area)}`.trim();
+  const rows=[
+    ['你的账号',(ans.dy||ans.xhs)?[ans.dy?'抖音':'',ans.xhs?'小红书':''].filter(Boolean).join(' + ')+'：看你发了什么、哪条效果好':'没填账号：我们按店名在平台上搜，搜不到就跳过这部分'],
+    ['同城对手',`在「${where}」周边，找做「${subs}」的店铺和账号`+(ans.dp?'，并参考你在点评上的同商圈店铺':'')+(ans.channel&&ans.channel!=='只做到店'?'；你也做线上，会加上全国卖同类产品的线上店':'')],
+    ['行业头部',`全国做「${subs}」做得最好的账号，以及最近的高赞爆款`],
+    ['最后交付','本周可以发的 2 个选题，每个 3 个版本：标题、正文、拍法、封面图'],
+  ];
+  rows.forEach(([k,v])=>{const r=el('div',{style:'margin-bottom:8px'});r.appendChild(el('p',{style:'font-weight:700;color:var(--forest);font-size:14px'},k));r.appendChild(el('p',{class:'small'},v));card.appendChild(r)});
+  return card;
+}
+const KEY="dyf-intake-v2";
 // 有些内置浏览器禁用 localStorage：读不到就从空白开始，不影响填写
 let ans={}, cur=0;
 try{ans=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){ans={}}
@@ -386,24 +419,38 @@ function render(){
   const f=document.getElementById('f');f.innerHTML="";
   STEPS.forEach((s,si)=>{
     const st=el('div',{class:'step'+(si===cur?' on':''),'data-s':si});
-    st.appendChild(el('p',{class:'muted',style:'margin-bottom:14px;font-weight:700;color:var(--forest)'},s.title));
+    st.appendChild(el('p',{class:'muted',style:'margin-bottom:4px;font-weight:700;color:var(--forest)'},s.title));
+    if(s.intro)st.appendChild(el('p',{class:'muted small',style:'margin-bottom:14px'},s.intro));else st.lastChild.style.marginBottom='14px';
+    if(s.qs.some(q=>q.type==='scope'))st.appendChild(scopeCard());
     s.qs.forEach(q=>{
       const box=el('div',{class:'q','data-q':q.id});
       const lb=el('label',{class:'ql'},q.label);if(q.req)lb.appendChild(el('em',{},'*'));box.appendChild(lb);
       if(q.hint)box.appendChild(el('p',{class:'hint'},q.hint));
-      if(q.type==='text'||q.type==='textarea'){
+      if(q.type==='scope'){
+        if(!ans.kwTouched||!Array.isArray(ans.kw))ans.kw=genKw();
+        const wrap=el('div',{class:'opts'});
+        ans.kw.forEach((k,i)=>{const c=el('span',{class:'opt on',role:'button'},k+'  ×');c.onclick=()=>{ans.kw.splice(i,1);ans.kwTouched=true;save();render()};wrap.appendChild(c)});
+        box.appendChild(wrap);
+        const add=el('div',{style:'display:flex;gap:8px;margin-top:10px'});
+        const inp=el('input',{type:'text',placeholder:'加一个关键词，例：泰迪衣服'});
+        const btn=el('button',{type:'button',class:'btn',style:'width:auto;flex:none;white-space:nowrap;padding:10px 16px;font-size:15px'},'添加');
+        const doAdd=()=>{const v=clean(inp.value);if(v&&!ans.kw.includes(v)){ans.kw.push(v);ans.kwTouched=true;save();render()}};
+        btn.onclick=doAdd;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doAdd()}};
+        add.appendChild(inp);add.appendChild(btn);box.appendChild(add);
+        box.appendChild(el('p',{class:'hint',style:'margin-top:8px'},'点 × 删掉不相关的；我们会用这些词去抖音、小红书上搜'));
+      }else if(q.type==='text'||q.type==='textarea'){
         const inp=q.type==='text'?el('input',{type:'text',placeholder:q.ph||''}):el('textarea',{placeholder:q.ph||''});
         inp.value=ans[q.id]||"";inp.oninput=()=>{ans[q.id]=inp.value;save();box.classList.remove('bad')};
         box.appendChild(inp);
       }else{
         const wrap=el('div',{class:'opts'});
         const val=()=>ans[q.id]||(q.type==='multi'?[]:"");
-        q.opts.forEach(o=>{
+        (typeof q.opts==='function'?q.opts():q.opts).forEach(o=>{
           const on=q.type==='multi'?val().includes(o):val()===o;
           const b=el('span',{class:'opt'+(on?' on':''),role:'button'},o);
           b.onclick=()=>{
             if(q.type==='multi'){const a=val().slice();const i=a.indexOf(o);i>=0?a.splice(i,1):a.push(o);ans[q.id]=a}
-            else ans[q.id]=o;
+            else{if(q.id==='kind'&&ans.kind!==o){ans.sub=[];ans.sub_other=''}ans[q.id]=o}
             save();box.classList.remove('bad');render();
           };
           wrap.appendChild(b);
@@ -416,12 +463,12 @@ function render(){
           box.appendChild(ot);
         }
       }
-      box.appendChild(el('p',{class:'err'},'这一题需要填写'));
+      box.appendChild(el('p',{class:'err'},q.type==='scope'?'至少留一个关键词':'这一题需要填写'));
       st.appendChild(box);
     });
     const nav=el('div',{class:'nav'});
     if(si>0){const b=el('button',{type:'button',class:'btn ghost'},'上一步');b.onclick=()=>go(si-1);nav.appendChild(b)}
-    const nx=el('button',{type:'button',class:'btn'},si<STEPS.length-1?'下一步':'提交');
+    const nx=el('button',{type:'button',class:'btn'},si<STEPS.length-1?'下一步':'生成我的店铺情报');
     nx.onclick=()=>{if(check(si)){si<STEPS.length-1?go(si+1):finish()}};
     nav.appendChild(nx);st.appendChild(nav);
     f.appendChild(st);
@@ -431,6 +478,7 @@ function render(){
 }
 function filled(q){
   const v=ans[q.id];
+  if(q.type==='scope')return Array.isArray(v)&&v.length>0;
   if(q.type==='multi'){if(!v||!v.length)return !q.req; if(q.other&&v.includes('其他')&&!(ans[q.id+'_other']||'').trim())return false; return true}
   if(!v||!String(v).trim())return !q.req;
   if(q.other&&v==='其他'&&!(ans[q.id+'_other']||'').trim())return false;
@@ -458,12 +506,12 @@ function finish(){
   const now=new Date();
   const stamp=`${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
   const lines=['【店有方 · 店铺诊断信息】',`填写时间：${stamp}`,''];
-  payload={access_key:ACCESS_KEY,subject:`店有方新提交：${ans.name||''}（${ans.city||''}）`,from_name:"店有方 店铺诊断","填写时间":stamp};
+  payload={access_key:ACCESS_KEY,subject:`店有方新提交：${ans.name||''}（${ans.city||''} ${ans.area||''}）`,from_name:"店有方 店铺诊断","填写时间":stamp};
   let n=1;STEPS.forEach(s=>{lines.push(`— ${s.title} —`);s.qs.forEach(q=>{const v=fmt(q);lines.push(`${n}. ${q.label}：${v}`);payload[`${String(n).padStart(2,'0')} ${q.label}`]=v;n++});lines.push('')});
-  lines.push('（照片和截图另外在微信发送）');
+  lines.push('（店铺/产品照片另外在微信发送）');
   document.getElementById('out').value=lines.join('\n');
   payload["全文"]=lines.join('\n');
-  document.getElementById('genShop').textContent=`${ans.name||''} · ${ans.city||''}`;
+  document.getElementById('genShop').textContent=`${ans.name||''} · ${ans.city||''} ${ans.area||''}`;
   document.getElementById('form').style.display='none';document.getElementById('done').style.display='block';window.scrollTo(0,0);
   sendIt();
 }
