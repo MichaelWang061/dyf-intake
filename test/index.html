@@ -5,9 +5,10 @@ button{font:inherit;font-weight:600;display:block;width:100%;border:0;border-rad
 <noscript>这个浏览器不能运行页面，请截图发回。</noscript><script>
 (function(){var F='https://tvshsbempjkcawlqryae.supabase.co/functions/v1/conn-test',K=location.hash.replace(/^#k=/,''),$=function(i){return document.getElementById(i)};
 function id(){var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;var h=Array.prototype.map.call(b,function(x){return('0'+x.toString(16)).slice(-2)}).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)}
-function call(o){var c=new AbortController(),t=setTimeout(function(){c.abort()},20000);o.signal=c.signal;o.headers=Object.assign({'x-shop-key':K},o.headers||{});return fetch(F,o).then(function(r){return r.json().then(function(j){if(!r.ok)throw Error(j.error||r.status);return j})}).then(function(j){clearTimeout(t);return j},function(e){clearTimeout(t);throw e})}
+function call(o,n){n=n||1;return once(Object.assign({},o)).catch(function(e){if(n>=3||/^(bad_|method)/.test(e.message))throw e;show('再试一次…','第 '+(n+1)+' 次，共 3 次');return call(o,n+1)})}
+function once(o){var c=new AbortController(),t=setTimeout(function(){c.abort()},10000);o.signal=c.signal;o.headers=Object.assign({'x-shop-key':K},o.headers||{});return fetch(F,o).then(function(r){return r.json().then(function(j){if(!r.ok)throw Error(j.error||r.status);return j})}).then(function(j){clearTimeout(t);return j},function(e){clearTimeout(t);throw e})}
 function show(a,b){$('o').textContent=a;$('n').textContent=b}
-function run(v){var s=Date.now(),ms,step='读取';$('q').hidden=true;$('d').textContent='';show('正在连接…','最多等 40 秒');
+function run(v){var s=Date.now(),ms,step='读取';$('q').hidden=true;$('d').textContent='';show('正在连接…','一般几秒就好，最多等 1 分钟');
 call({}).then(function(){ms=Date.now()-s;step='保存';return call({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run_id:id(),vpn:v,in_wechat:/MicroMessenger/i.test(navigator.userAgent),read_ms:ms})})}).then(function(){show('连上了','用了 '+(ms/1000).toFixed(1)+' 秒。测完了，谢谢你。')},function(e){show('没连上',(e.message=='bad_key'?'链接不完整，请重新点一次原链接。':'停在「'+step+'」这一步，请截图发回。'));$('q').hidden=false;$('d').textContent='想再试一次，就再选一次：你现在开着 VPN 吗？'})}
 $('q').onclick=function(e){var v=e.target.getAttribute('data-v');if(v)run(v)}})()
 </script></body></html>
