@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="format-detection" content="telephone=no"><title>店有方</title>
+<style>body{margin:0;background:#FAF6EF;color:#2b2b2b;font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}#boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}#boot b{font-size:26px;color:#1F4D3D}#bar{width:180px;height:6px;border-radius:3px;background:#e6decb;margin-top:18px;overflow:hidden}#bar i{display:block;height:100%;width:8%;background:#1F4D3D;transition:width .3s}#boot button{font:inherit;border:0;border-radius:12px;background:#1F4D3D;color:#fff;padding:12px 28px;margin-top:18px}</style></head>
+<body><div id="boot"><b>店有方</b><span id="msg">正在打开…</span><div id="bar"><i></i></div></div><div id="app"></div>
+<noscript>请点右上角，选择「在浏览器打开」。</noscript>
+<script>
+(function(){
+var B=document.getElementById('boot'),msg=document.getElementById('msg'),bar=document.querySelector('#bar i'),LS='dyf-app-key';
+function get(){try{return localStorage.getItem(LS)||''}catch(e){return ''}}
+var h=new URLSearchParams(location.hash.slice(1)),k=h.get('k'),t=h.get('t')==='1'?'team':'owner',old=get().split('|');
+if(k){try{localStorage.setItem(LS,k+'|'+t)}catch(e){}}else if(old[0]){k=old[0];t=old[1]}
+function stop(text,retry){msg.textContent=text;document.getElementById('bar').style.display='none';if(retry){var b=document.createElement('button');b.textContent='再试一次';b.onclick=function(){location.reload()};B.appendChild(b)}}
+if(!k)return stop('链接不完整，请重新点一次发给你的链接。');
+if(!window.crypto||!crypto.subtle)return stop('请点右上角，选择「在浏览器打开」。');
+function load(n){return new Promise(function(ok,no){var x=new XMLHttpRequest();x.open('GET','data.bin?v=a1cfbe5f12');x.responseType='arraybuffer';x.timeout=40000;x.onprogress=function(e){if(e.lengthComputable)bar.style.width=(8+88*e.loaded/e.total)+'%'};x.onload=function(){x.status===200?ok(x.response):no()};x.onerror=x.ontimeout=no;x.send()}).catch(function(){if(n>1)return load(n-1);throw 'net'})}
+var enc=new TextEncoder();
+Promise.all([load(3),crypto.subtle.digest('SHA-256',enc.encode('enc:'+k)).then(function(d){return crypto.subtle.importKey('raw',d,'AES-GCM',false,['decrypt'])}),crypto.subtle.digest('SHA-256',enc.encode('api:'+k))]).then(function(r){
+ return crypto.subtle.decrypt({name:'AES-GCM',iv:r[0].slice(0,12)},r[1],r[0].slice(12)).catch(function(){throw 'key'}).then(function(p){
+  var o=JSON.parse(new TextDecoder().decode(p)),s=document.createElement('style');s.textContent=o.css;document.head.appendChild(s);
+  var token=Array.from(new Uint8Array(r[2])).map(function(b){return b.toString(16).padStart(2,'0')}).join('');
+  new Function('DATA','CTX',o.js)(o.data,{token:token,who:t});B.remove();
+ })}).catch(function(e){if(e==='key'){try{localStorage.removeItem(LS)}catch(_){}stop('链接不对，请重新点一次发给你的链接。')}else if(e==='net')stop('网络有点慢，没打开。',1);else{stop('没打开，请再试一次。',1);console.error(e)}});
+})();
+</script></body></html>
