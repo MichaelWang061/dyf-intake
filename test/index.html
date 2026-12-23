@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>店有方 · 连接测试</title><style>
+*{box-sizing:border-box;margin:0}body{background:#FAF6EF;color:#2b2b2b;font:17px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:48px 20px;max-width:430px;margin:auto;text-align:center}h1{font-size:24px;color:#1F4D3D;margin-bottom:8px}p{color:#6b6558}
+button{font:inherit;font-weight:600;display:block;width:100%;border:0;border-radius:14px;padding:16px;margin-top:14px;background:#1F4D3D;color:#fff}button.s{background:#EFE8D8;color:#2b2b2b}#o{font-size:26px;font-weight:700;color:#1F4D3D;margin:32px 0 8px}</style></head><body>
+<h1>测一下能不能连上</h1><p id="d">你现在开着 VPN 吗？</p><div id="q"><button data-v="off">没开</button><button data-v="on" class="s">开着</button><button data-v="unsure" class="s">不清楚</button></div><div id="o" role="status"></div><p id="n"></p>
+<noscript>这个浏览器不能运行页面，请截图发回。</noscript><script>
+(function(){var F='https://tvshsbempjkcawlqryae.supabase.co/functions/v1/conn-test',K=location.hash.replace(/^#k=/,''),$=function(i){return document.getElementById(i)};
+function id(){var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;var h=Array.prototype.map.call(b,function(x){return('0'+x.toString(16)).slice(-2)}).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)}
+function call(o){var c=new AbortController(),t=setTimeout(function(){c.abort()},20000);o.signal=c.signal;o.headers=Object.assign({'x-shop-key':K},o.headers||{});return fetch(F,o).then(function(r){return r.json().then(function(j){if(!r.ok)throw Error(j.error||r.status);return j})}).then(function(j){clearTimeout(t);return j},function(e){clearTimeout(t);throw e})}
+function show(a,b){$('o').textContent=a;$('n').textContent=b}
+function run(v){var s=Date.now(),ms,step='读取';$('q').hidden=true;$('d').textContent='';show('正在连接…','最多等 40 秒');
+call({}).then(function(){ms=Date.now()-s;step='保存';return call({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run_id:id(),vpn:v,in_wechat:/MicroMessenger/i.test(navigator.userAgent),read_ms:ms})})}).then(function(){show('连上了','用了 '+(ms/1000).toFixed(1)+' 秒。测完了，谢谢你。')},function(e){show('没连上',(e.message=='bad_key'?'链接不完整，请重新点一次原链接。':'停在「'+step+'」这一步，请截图发回。'));$('q').hidden=false;$('d').textContent='想再试一次，就再选一次：你现在开着 VPN 吗？'})}
+$('q').onclick=function(e){var v=e.target.getAttribute('data-v');if(v)run(v)}})()
+</script></body></html>
