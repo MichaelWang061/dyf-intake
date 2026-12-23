@@ -13,7 +13,7 @@ if(k){try{localStorage.setItem(LS,k+'|'+t)}catch(e){}}else if(old[0]){k=old[0];t
 function stop(text,retry){msg.textContent=text;document.getElementById('bar').style.display='none';if(retry){var b=document.createElement('button');b.textContent='再试一次';b.onclick=function(){location.reload()};B.appendChild(b)}}
 if(!k)return stop('链接不完整，请重新点一次发给你的链接。');
 if(!window.crypto||!crypto.subtle)return stop('请点右上角，选择「在浏览器打开」。');
-function load(n){return new Promise(function(ok,no){var x=new XMLHttpRequest();x.open('GET','data.bin?v=a1cfbe5f12');x.responseType='arraybuffer';x.timeout=40000;x.onprogress=function(e){if(e.lengthComputable)bar.style.width=(8+88*e.loaded/e.total)+'%'};x.onload=function(){x.status===200?ok(x.response):no()};x.onerror=x.ontimeout=no;x.send()}).catch(function(){if(n>1)return load(n-1);throw 'net'})}
+function load(n){return new Promise(function(ok,no){var x=new XMLHttpRequest();x.open('GET','data.bin?v=c25b4bada0');x.responseType='arraybuffer';x.timeout=40000;x.onprogress=function(e){if(e.lengthComputable)bar.style.width=(8+88*e.loaded/e.total)+'%'};x.onload=function(){x.status===200?ok(x.response):no()};x.onerror=x.ontimeout=no;x.send()}).catch(function(){if(n>1)return load(n-1);throw 'net'})}
 var enc=new TextEncoder();
 Promise.all([load(3),crypto.subtle.digest('SHA-256',enc.encode('enc:'+k)).then(function(d){return crypto.subtle.importKey('raw',d,'AES-GCM',false,['decrypt'])}),crypto.subtle.digest('SHA-256',enc.encode('api:'+k))]).then(function(r){
  return crypto.subtle.decrypt({name:'AES-GCM',iv:r[0].slice(0,12)},r[1],r[0].slice(12)).catch(function(){throw 'key'}).then(function(p){
